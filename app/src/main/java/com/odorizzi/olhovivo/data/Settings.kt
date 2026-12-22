@@ -39,6 +39,8 @@ data class AppSettings(
     val useSubstream: Boolean = true,
     val rtspTcp: Boolean = true,
     val startMuted: Boolean = true,
+    /** Volume do som que vem da câmera, 0 a 100. 50 = volume normal; acima disso amplifica. */
+    val cameraVolume: Int = 50,
     /** Vídeo pelo protocolo nativo nas câmeras ICSee/Xmeye (mais rápido). */
     val nativeVideo: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -46,6 +48,8 @@ data class AppSettings(
     val onboardedNotifications: Boolean = false
 ) {
     val hasPin: Boolean get() = pinHash.isNotBlank()
+    /** Ganho do som da câmera: 0 a 2 (50% = 1, o volume original). */
+    val cameraGain: Float get() = cameraVolume.coerceIn(0, 100) / 50f
     val hasLock: Boolean get() = biometricEnabled || hasPin
 }
 
@@ -94,6 +98,7 @@ class SettingsRepository(context: Context) {
         useSubstream = prefs.getBoolean("useSubstream", true),
         rtspTcp = prefs.getBoolean("rtspTcp", true),
         startMuted = prefs.getBoolean("startMuted", true),
+        cameraVolume = prefs.getInt("cameraVolume", 50).coerceIn(0, 100),
         nativeVideo = prefs.getBoolean("nativeVideo", true),
         themeMode = runCatching { ThemeMode.valueOf(prefs.getString("themeMode", "SYSTEM")!!) }
             .getOrDefault(ThemeMode.SYSTEM),
@@ -117,6 +122,7 @@ class SettingsRepository(context: Context) {
             .putBoolean("useSubstream", s.useSubstream)
             .putBoolean("rtspTcp", s.rtspTcp)
             .putBoolean("startMuted", s.startMuted)
+            .putInt("cameraVolume", s.cameraVolume)
             .putBoolean("nativeVideo", s.nativeVideo)
             .putString("themeMode", s.themeMode.name)
             .putBoolean("dynamicColor", s.dynamicColor)

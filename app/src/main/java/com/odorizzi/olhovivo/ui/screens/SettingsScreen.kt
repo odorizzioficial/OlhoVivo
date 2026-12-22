@@ -553,6 +553,23 @@ private fun VideoPage() {
             checked = settings.rtspTcp,
             onChange = { on -> App.settings.update { it.copy(rtspTcp = on) } }
         )
+        TonalCard {
+            var vol by remember(settings.cameraVolume) { mutableStateOf(settings.cameraVolume.toFloat()) }
+            Text(t("Volume do som da câmera"), style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                t("%d%% • 50%% é o volume original da câmera; acima disso o som fica mais alto.", vol.toInt()),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            androidx.compose.material3.Slider(
+                value = vol,
+                onValueChange = { vol = it },
+                onValueChangeFinished = { App.settings.update { it.copy(cameraVolume = vol.toInt()) } },
+                valueRange = 0f..100f,
+                steps = 19
+            )
+        }
         SwitchRow(
             title = t("Começar sem som"),
             description = t("As câmeras abrem mudas; toque no alto-falante para ouvir."),

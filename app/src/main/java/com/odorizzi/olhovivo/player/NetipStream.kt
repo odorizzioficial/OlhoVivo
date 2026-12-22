@@ -338,8 +338,18 @@ class NetipStream(
     private fun playAudio(alaw: ByteArray) {
         if (muted) return
         val track = audio ?: createAudio() ?: return
-        val pcm = Alaw.toPcm(alaw)
+        val pcm = applyGain(Alaw.toPcm(alaw))
         runCatching { track.write(pcm, 0, pcm.size, AudioTrack.WRITE_NON_BLOCKING) }
+    }
+
+    /** Volume do som da câmera (Ajustes > Vídeo): abaixa ou amplifica, sem estourar. */
+    private fun applyGain(pcm: ShortArray): ShortArray {
+        val gain = com.odorizzi.olhovivo.App.settings.value.cameraGain
+        if (gain == 1f) return pcm
+        for (i in pcm.indices) {
+            pcm[i] = (pcm[i] * gain).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+        }
+        return pcm
     }
 
     private fun createAudio(): AudioTrack? = runCatching {

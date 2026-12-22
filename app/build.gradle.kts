@@ -7,8 +7,8 @@ plugins {
 }
 
 // Versão em um lugar só: usada no app e no nome do arquivo gerado.
-val versaoApp = "1.9.0"
-val versaoCodigo = 14
+val versaoApp = "1.9.1"
+val versaoCodigo = 15
 
 android {
     namespace = "com.odorizzi.olhovivo"

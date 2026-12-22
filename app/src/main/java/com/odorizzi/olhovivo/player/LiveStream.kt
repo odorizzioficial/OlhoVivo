@@ -193,8 +193,28 @@ class LiveStream(
         if (!muted && status == LiveStatus.LIVE) reconnect()
     }
 
+    private var boost: android.media.audiofx.LoudnessEnhancer? = null
+
+    /** Acima de 50% o ExoPlayer não passa de 100%: amplifica com o LoudnessEnhancer do Android. */
+    private fun applyBoost(gain: Float) {
+        runCatching {
+            if (gain <= 1f) {
+                boost?.enabled = false
+                return
+            }
+            val session = player.audioSessionId
+            if (session == 0) return
+            val fx = boost ?: android.media.audiofx.LoudnessEnhancer(session).also { boost = it }
+            // ganho 2x ≈ +6 dB
+            fx.setTargetGain((602 * kotlin.math.log2(gain.toDouble())).toInt().coerceIn(0, 602))
+            fx.enabled = true
+        }
+    }
+
     private fun applyAudio() {
-        player.volume = if (isMuted) 0f else 1f
+        val gain = com.odorizzi.olhovivo.App.settings.value.cameraGain
+        player.volume = if (isMuted) 0f else gain.coerceAtMost(1f)
+        applyBoost(if (isMuted) 1f else gain)
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
             .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, isMuted)
             .build()
@@ -218,6 +238,8 @@ class LiveStream(
     override fun release() {
         if (released) return
         released = true
+        runCatching { boost?.release() }
+        boost = null
         retryJob?.cancel()
         watchdog?.cancel()
         player.release()

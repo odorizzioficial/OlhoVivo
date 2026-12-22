@@ -390,6 +390,30 @@ private fun CameraContent(
     LaunchedEffect(camera.id) {
         withTimeoutOrNull(8_000) { snapshotFlow { current.status }.first { it == LiveStatus.LIVE } }
         features = CameraControls.load(camera)
+        // Posições do PTZ ficam gravadas na própria câmera: se a lista do app
+        // estiver vazia (reinstalou, restaurou um backup antigo), busca nela.
+        if (NetipPool.likely(camera) && App.cameras.get(camera.id)?.presets.isNullOrEmpty()) {
+            val found = runCatching {
+                NetipPool.use(if (cloud) target else camera) { c ->
+                    val ids = sortedSetOf<Int>()
+                    fun walk(v: Any?) {
+                        when (v) {
+                            is org.json.JSONArray -> for (i in 0 until v.length()) walk(v.opt(i))
+                            is org.json.JSONObject -> {
+                                val id = v.optInt("Id", -1)
+                                if (id > 0) ids.add(id)
+                                v.keys().forEach { k -> walk(v.opt(k)) }
+                            }
+                        }
+                    }
+                    walk(c.getConfig("Uart.PTZPreset"))
+                    ids.toList()
+                }
+            }.getOrNull().orEmpty()
+            if (found.isNotEmpty()) {
+                App.cameras.get(camera.id)?.let { App.cameras.upsert(it.copy(presets = found)) }
+            }
+        }
         if (remote || cloud) return@LaunchedEffect
         delay(1_500)
         // Câmeras salvas antes desta versão: busca a lista de qualidades por ONVIF.
