@@ -1,0 +1,345 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Câmeras Principais — OlhoVivo</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'warning': '#D97707',
+        'live': '#DC2626',
+        'light-primary': '#0040A8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2B59C3',
+        'light-on-primary-container': '#D0DAFF',
+        'light-secondary': '#4F5D87',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C0CDFE',
+        'light-on-secondary-container': '#495780',
+        'light-tertiary': '#703A00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#934E00',
+        'light-on-tertiary-container': '#FFD2B1',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B22',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D9D9E3',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3FC',
+        'light-surface-container': '#EDEDF7',
+        'light-surface-container-high': '#E8E7F1',
+        'light-surface-container-highest': '#E2E2EB',
+        'light-on-surface': '#1A1B22',
+        'light-surface-variant': '#E0E2F1',
+        'light-on-surface-variant': '#434653',
+        'light-outline': '#747684',
+        'light-outline-variant': '#C3C6D5',
+        'light-inverse-surface': '#2E3037',
+        'light-inverse-on-surface': '#F0F0F9',
+        'light-inverse-primary': '#B3C5FF',
+        'dark-primary': '#B3C5FF',
+        'dark-on-primary': '#002A76',
+        'dark-primary-container': '#2B59C3',
+        'dark-on-primary-container': '#D0DAFF',
+        'dark-secondary': '#B7C5F5',
+        'dark-on-secondary': '#212F56',
+        'dark-secondary-container': '#3A4870',
+        'dark-on-secondary-container': '#A9B7E6',
+        'dark-tertiary': '#FFB77D',
+        'dark-on-tertiary': '#4D2600',
+        'dark-tertiary-container': '#934E00',
+        'dark-on-tertiary-container': '#FFD2B1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131A',
+        'dark-on-background': '#E2E2EB',
+        'dark-surface': '#11131A',
+        'dark-surface-dim': '#11131A',
+        'dark-surface-bright': '#373940',
+        'dark-surface-container-lowest': '#0C0E14',
+        'dark-surface-container-low': '#1A1B22',
+        'dark-surface-container': '#1E1F26',
+        'dark-surface-container-high': '#282A31',
+        'dark-surface-container-highest': '#33343C',
+        'dark-on-surface': '#E2E2EB',
+        'dark-surface-variant': '#434653',
+        'dark-on-surface-variant': '#C3C6D5',
+        'dark-outline': '#8D909E',
+        'dark-outline-variant': '#434653',
+        'dark-inverse-surface': '#E2E2EB',
+        'dark-inverse-on-surface': '#2E3037',
+        'dark-inverse-primary': '#2958C2',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-light-surface flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <header class="sticky top-0 z-20 bg-light-surface px-page-margin pt-gutter-md pb-gutter-sm flex items-center justify-between border-b border-light-outline-variant/30">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-full bg-light-primary flex items-center justify-center text-light-on-primary">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">videocam</span>
+        </div>
+        <div>
+          <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">OlhoVivo</h1>
+          <span class="font-label text-label-sm text-light-on-surface-variant flex items-center gap-1" data-design-text-token="label-sm">
+            <span class="material-symbols-outlined text-[14px] text-success">cloud_done</span>
+            Salvo no Google
+          </span>
+        </div>
+      </div>
+
+      <a href="../adicionar-camera/AdicionarCamera.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-[40px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+        <span data-design-text-token="label-lg">Adicionar</span>
+      </a>
+    </header>
+
+    <main class="px-page-margin pt-gutter-md flex flex-col gap-gutter-md">
+      <section aria-label="Filtrar por protocolo" class="flex items-center gap-gutter-xs overflow-x-auto pb-gutter-xs">
+        <button type="button" data-filter="all" class="filter-chip shrink-0 px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+          <span data-design-text-token="label-sm">Todas (4)</span>
+        </button>
+        <button type="button" data-filter="intelbras" class="filter-chip shrink-0 px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-container-high">
+          <span data-design-text-token="label-sm">Intelbras</span>
+        </button>
+        <button type="button" data-filter="icsee" class="filter-chip shrink-0 px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-container-high">
+          <span data-design-text-token="label-sm">ICSee</span>
+        </button>
+        <button type="button" data-filter="yoosee" class="filter-chip shrink-0 px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-container-high">
+          <span data-design-text-token="label-sm">Yoosee</span>
+        </button>
+        <button type="button" data-filter="xmeye" class="filter-chip shrink-0 px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-container-high">
+          <span data-design-text-token="label-sm">Xmeye</span>
+        </button>
+      </section>
+
+      <section aria-label="Lista de câmeras ao vivo" class="flex flex-col gap-gutter-md" id="camera-list">
+
+        <!-- Câmera 1: Intelbras / ONVIF -->
+        <article data-brand="intelbras" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="camera-card rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/40 overflow-hidden">
+          <div class="relative aspect-video w-full bg-light-surface-container-high">
+            <img src="images/image_1.png" alt="Visualização ao vivo do Portão da Garagem" class="w-full h-full object-cover">
+            <div class="absolute top-gutter-sm left-gutter-sm flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-inverse-surface/85 text-light-inverse-on-surface">
+              <span class="w-2 h-2 rounded-full bg-live"></span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">AO VIVO</span>
+            </div>
+            <span class="absolute top-gutter-sm right-gutter-sm px-gutter-sm py-gutter-xs rounded-full bg-light-inverse-surface/85 text-light-inverse-on-surface font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">1080p</span>
+          </div>
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div>
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Portão da Garagem</h2>
+              <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">192.168.1.45 • Intelbras ONVIF</p>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" aria-label="Áudio da câmera Portão da Garagem" class="w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface flex items-center justify-center hover:bg-light-surface-container-high">
+                <span class="material-symbols-outlined text-[20px]">volume_up</span>
+              </button>
+              <button type="button" aria-label="Tela cheia Portão da Garagem" class="w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface flex items-center justify-center hover:bg-light-surface-container-high">
+                <span class="material-symbols-outlined text-[20px]">fullscreen</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Câmera 2: ICSee -->
+        <article data-brand="icsee" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="camera-card rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/40 overflow-hidden">
+          <div class="relative aspect-video w-full bg-light-surface-container-high">
+            <img src="images/image_2.png" alt="Visualização ao vivo da Sala de Estar" class="w-full h-full object-cover">
+            <div class="absolute top-gutter-sm left-gutter-sm flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-inverse-surface/85 text-light-inverse-on-surface">
+              <span class="w-2 h-2 rounded-full bg-live"></span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">AO VIVO</span>
+            </div>
+            <span class="absolute top-gutter-sm right-gutter-sm px-gutter-sm py-gutter-xs rounded-full bg-light-inverse-surface/85 text-light-inverse-on-surface font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">2K HD</span>
+          </div>
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div>
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Sala de Estar</h2>
+              <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">192.168.1.82 • ICSee P2P</p>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" aria-label="Microfone Sala de Estar" class="w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface flex items-center justify-center hover:bg-light-surface-container-high">
+                <span class="material-symbols-outlined text-[20px]">mic</span>
+              </button>
+              <button type="button" aria-label="Tela cheia Sala de Estar" class="w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface flex items-center justify-center hover:bg-light-surface-container-high">
+                <span class="material-symbols-outlined text-[20px]">fullscreen</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Câmera 3: Yoosee -->
+        <article data-brand="yoosee" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="camera-card rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/40 overflow-hidden">
+          <div class="relative aspect-video w-full bg-light-surface-container-high">
+            <img src="images/image_3.png" alt="Visualização ao vivo da Área Externa Fundos" class="w-full h-full object-cover">
+            <div class="absolute top-gutter-sm left-gutter-sm flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-inverse-surface/85 text-light-inverse-on-surface">
+              <span class="w-2 h-2 rounded-full bg-live"></span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">AO VIVO</span>
+            </div>
+            <span class="absolute top-gutter-sm right-gutter-sm px-gutter-sm py-gutter-xs rounded-full bg-light-inverse-surface/85 text-light-inverse-on-surface font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">RTSP</span>
+          </div>
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div>
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Área Externa Fundos</h2>
+              <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">192.168.1.104 • Yoosee RTSP</p>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" aria-label="Controle PTZ Área Externa" class="w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface flex items-center justify-center hover:bg-light-surface-container-high">
+                <span class="material-symbols-outlined text-[20px]">open_with</span>
+              </button>
+              <button type="button" aria-label="Tela cheia Área Externa" class="w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface flex items-center justify-center hover:bg-light-surface-container-high">
+                <span class="material-symbols-outlined text-[20px]">fullscreen</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Câmera 4: Xmeye (Offline / Reconectando) -->
+        <article data-brand="xmeye" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="camera-card rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/40 overflow-hidden">
+          <div class="relative aspect-video w-full bg-light-surface-container flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-[32px]">wifi_off</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Câmera em modo espera</span>
+          </div>
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div>
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Recepção Loja</h2>
+              <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">192.168.1.119 • Xmeye ONVIF</p>
+            </div>
+            <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+              <span data-design-text-token="label-sm">Reconectar</span>
+            </button>
+          </div>
+        </article>
+
+      </section>
+    </main>
+
+    <!-- Barra de navegação Material 3 compartilhada -->
+    <nav aria-label="Navegação principal" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-light-surface-container-low border-t border-light-outline-variant/40 px-gutter-md py-gutter-sm">
+      <div class="grid grid-cols-3 gap-gutter-xs">
+        <a href="../cameras-principais/CamerasPrincipais.html" aria-current="page" class="flex flex-col items-center gap-gutter-xs py-gutter-xs">
+          <span class="px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">videocam</span>
+          </span>
+          <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Câmeras</span>
+        </a>
+        <a href="../atualizacao-automatica/AtualizacaoAutomatica.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant">
+          <span class="px-gutter-md py-gutter-xs rounded-full">
+            <span class="material-symbols-outlined text-[20px]">system_update</span>
+          </span>
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Atualizar</span>
+        </a>
+        <a href="../configuracoes/Configuracoes.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant">
+          <span class="px-gutter-md py-gutter-xs rounded-full">
+            <span class="material-symbols-outlined text-[20px]">settings</span>
+          </span>
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Ajustes</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const chips = document.querySelectorAll('.filter-chip');
+      const cards = document.querySelectorAll('.camera-card');
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          const filter = chip.getAttribute('data-filter');
+          chips.forEach(function (c) {
+            c.classList.remove('bg-light-secondary-container', 'text-light-on-secondary-container');
+            c.classList.add('bg-light-surface-container', 'text-light-on-surface-variant');
+          });
+          chip.classList.remove('bg-light-surface-container', 'text-light-on-surface-variant');
+          chip.classList.add('bg-light-secondary-container', 'text-light-on-secondary-container');
+          cards.forEach(function (card) {
+            if (filter === 'all' || card.getAttribute('data-brand') === filter) {
+              card.removeAttribute('hidden');
+            } else {
+              card.setAttribute('hidden', '');
+            }
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

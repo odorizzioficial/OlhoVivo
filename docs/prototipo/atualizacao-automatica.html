@@ -1,0 +1,293 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atualização Automática — OlhoVivo</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'warning': '#D97707',
+        'live': '#DC2626',
+        'light-primary': '#0040A8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2B59C3',
+        'light-on-primary-container': '#D0DAFF',
+        'light-secondary': '#4F5D87',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C0CDFE',
+        'light-on-secondary-container': '#495780',
+        'light-tertiary': '#703A00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#934E00',
+        'light-on-tertiary-container': '#FFD2B1',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B22',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D9D9E3',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3FC',
+        'light-surface-container': '#EDEDF7',
+        'light-surface-container-high': '#E8E7F1',
+        'light-surface-container-highest': '#E2E2EB',
+        'light-on-surface': '#1A1B22',
+        'light-surface-variant': '#E0E2F1',
+        'light-on-surface-variant': '#434653',
+        'light-outline': '#747684',
+        'light-outline-variant': '#C3C6D5',
+        'light-inverse-surface': '#2E3037',
+        'light-inverse-on-surface': '#F0F0F9',
+        'light-inverse-primary': '#B3C5FF',
+        'dark-primary': '#B3C5FF',
+        'dark-on-primary': '#002A76',
+        'dark-primary-container': '#2B59C3',
+        'dark-on-primary-container': '#D0DAFF',
+        'dark-secondary': '#B7C5F5',
+        'dark-on-secondary': '#212F56',
+        'dark-secondary-container': '#3A4870',
+        'dark-on-secondary-container': '#A9B7E6',
+        'dark-tertiary': '#FFB77D',
+        'dark-on-tertiary': '#4D2600',
+        'dark-tertiary-container': '#934E00',
+        'dark-on-tertiary-container': '#FFD2B1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131A',
+        'dark-on-background': '#E2E2EB',
+        'dark-surface': '#11131A',
+        'dark-surface-dim': '#11131A',
+        'dark-surface-bright': '#373940',
+        'dark-surface-container-lowest': '#0C0E14',
+        'dark-surface-container-low': '#1A1B22',
+        'dark-surface-container': '#1E1F26',
+        'dark-surface-container-high': '#282A31',
+        'dark-surface-container-highest': '#33343C',
+        'dark-on-surface': '#E2E2EB',
+        'dark-surface-variant': '#434653',
+        'dark-on-surface-variant': '#C3C6D5',
+        'dark-outline': '#8D909E',
+        'dark-outline-variant': '#434653',
+        'dark-inverse-surface': '#E2E2EB',
+        'dark-inverse-on-surface': '#2E3037',
+        'dark-inverse-primary': '#2958C2',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-light-surface flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <header class="sticky top-0 z-20 bg-light-surface px-page-margin pt-gutter-md pb-gutter-sm flex items-center justify-between border-b border-light-outline-variant/30">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-full bg-light-primary flex items-center justify-center text-light-on-primary">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">videocam</span>
+        </div>
+        <div>
+          <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">OlhoVivo</h1>
+          <span class="font-label text-label-sm text-light-on-surface-variant flex items-center gap-1" data-design-text-token="label-sm">
+            <span class="material-symbols-outlined text-[14px] text-success">cloud_done</span>
+            Salvo no Google
+          </span>
+        </div>
+      </div>
+
+      <a href="../adicionar-camera/AdicionarCamera.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-[40px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+        <span data-design-text-token="label-lg">Adicionar</span>
+      </a>
+    </header>
+
+    <main class="px-page-margin pt-gutter-md flex flex-col gap-gutter-lg">
+      <section class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/40 p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-start gap-gutter-md">
+          <div class="w-11 h-11 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]">verified</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Sistema atualizado</h2>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">v2.4.1 • Hoje, 11:15</p>
+          </div>
+        </div>
+        <button id="check-update-btn" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[44px] rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]">sync</span>
+          <span data-design-text-token="label-lg">Verificar atualizações agora</span>
+        </button>
+      </section>
+
+      <section class="flex flex-col gap-gutter-sm" aria-label="Preferências de atualização automática">
+        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Atualização automática</h2>
+
+        <label class="flex items-center justify-between gap-gutter-md rounded-xl bg-light-surface-container-low p-gutter-md cursor-pointer">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Atualizar app no Wi-Fi</span>
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Baixa melhorias sem gastar dados móveis.</span>
+          </div>
+          <button type="button" role="switch" aria-checked="true" class="js-toggle relative inline-flex h-8 w-14 shrink-0 items-center rounded-full bg-light-primary p-1 transition-colors duration-state-change">
+            <span class="pointer-events-none inline-block h-6 w-6 translate-x-6 rounded-full bg-light-on-primary transition-transform duration-state-change"></span>
+          </button>
+        </label>
+
+        <label class="flex items-center justify-between gap-gutter-md rounded-xl bg-light-surface-container-low p-gutter-md cursor-pointer">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Drivers de protocolo IP</span>
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Mantém ICSee, Yoosee, Xmeye, Intelbras e ONVIF compatíveis.</span>
+          </div>
+          <button type="button" role="switch" aria-checked="true" class="js-toggle relative inline-flex h-8 w-14 shrink-0 items-center rounded-full bg-light-primary p-1 transition-colors duration-state-change">
+            <span class="pointer-events-none inline-block h-6 w-6 translate-x-6 rounded-full bg-light-on-primary transition-transform duration-state-change"></span>
+          </button>
+        </label>
+      </section>
+
+      <section class="flex flex-col gap-gutter-sm" aria-label="Módulos de compatibilidade">
+        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Módulos instalados</h2>
+        <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/40 divide-y divide-light-outline-variant/30">
+          <div class="p-gutter-md flex items-center justify-between">
+            <div>
+              <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">ONVIF Profile S/T</p>
+              <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">v4.2.0</p>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant/40 text-success font-label text-label-sm" data-design-text-token="label-sm">Atualizado</span>
+          </div>
+          <div class="p-gutter-md flex items-center justify-between">
+            <div>
+              <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Intelbras &amp; Xmeye</p>
+              <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">v3.8.4</p>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant/40 text-success font-label text-label-sm" data-design-text-token="label-sm">Atualizado</span>
+          </div>
+          <div class="p-gutter-md flex items-center justify-between">
+            <div>
+              <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">ICSee &amp; Yoosee P2P</p>
+              <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">v2.9.1</p>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant/40 text-success font-label text-label-sm" data-design-text-token="label-sm">Atualizado</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav aria-label="Navegação principal" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-light-surface-container-low border-t border-light-outline-variant/40 px-gutter-md py-gutter-sm">
+      <div class="grid grid-cols-3 gap-gutter-xs">
+        <a href="../cameras-principais/CamerasPrincipais.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant">
+          <span class="px-gutter-md py-gutter-xs rounded-full">
+            <span class="material-symbols-outlined text-[20px]">videocam</span>
+          </span>
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Câmeras</span>
+        </a>
+        <a href="../atualizacao-automatica/AtualizacaoAutomatica.html" aria-current="page" class="flex flex-col items-center gap-gutter-xs py-gutter-xs">
+          <span class="px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">system_update</span>
+          </span>
+          <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Atualizar</span>
+        </a>
+        <a href="../configuracoes/Configuracoes.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant">
+          <span class="px-gutter-md py-gutter-xs rounded-full">
+            <span class="material-symbols-outlined text-[20px]">settings</span>
+          </span>
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Ajustes</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.js-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const on = btn.getAttribute('aria-checked') === 'true';
+          const next = !on;
+          btn.setAttribute('aria-checked', String(next));
+          const thumb = btn.querySelector('span');
+          if (next) {
+            btn.classList.remove('bg-light-surface-container-highest', 'border', 'border-light-outline');
+            btn.classList.add('bg-light-primary');
+            thumb.classList.remove('translate-x-0.5', 'bg-light-outline', 'h-5', 'w-5');
+            thumb.classList.add('translate-x-6', 'bg-light-on-primary', 'h-6', 'w-6');
+          } else {
+            btn.classList.remove('bg-light-primary');
+            btn.classList.add('bg-light-surface-container-highest', 'border', 'border-light-outline');
+            thumb.classList.remove('translate-x-6', 'bg-light-on-primary', 'h-6', 'w-6');
+            thumb.classList.add('translate-x-0.5', 'bg-light-outline', 'h-5', 'w-5');
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

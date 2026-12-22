@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: o backup do Google (e a troca de celular) leva só o arquivo de backup do OlhoVivo. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="backup/" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="backup/" />
+    </device-transfer>
+</data-extraction-rules>

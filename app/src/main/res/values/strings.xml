@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">OlhoVivo</string>
+    <string name="update_channel_name">Atualizações do app</string>
+    <string name="update_channel_desc">Avisa quando sai uma versão nova do OlhoVivo.</string>
+    <string name="update_notif_title">OlhoVivo %s disponível</string>
+    <string name="update_notif_text">Toque para ver as novidades e atualizar.</string>
+    <string name="update_done_channel_name">App atualizado</string>
+    <string name="update_done_title">OlhoVivo atualizado</string>
+    <string name="update_done_text">Agora na versão %s. Toque para abrir.</string>
+    <string name="floating_service_label">OlhoVivo – câmera flutuante</string>
+    <string name="floating_service_description">Aperte volume + e volume − juntos, em qualquer tela, para abrir uma câmera numa janela flutuante. Um toque só no volume continua mudando o volume normalmente. O OlhoVivo usa este serviço só para perceber esse atalho e mostrar a janela; ele não lê nada do que aparece na sua tela.</string>
+    <string name="floating_tile_label">Câmera flutuante</string>
+</resources>
