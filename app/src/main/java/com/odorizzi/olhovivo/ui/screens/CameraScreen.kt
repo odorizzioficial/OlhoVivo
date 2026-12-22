@@ -414,6 +414,8 @@ private fun CameraContent(
                 App.cameras.get(camera.id)?.let { App.cameras.upsert(it.copy(presets = found)) }
             }
         }
+        // Volume do alto-falante da câmera (Ajustes > Som).
+        runCatching { com.odorizzi.olhovivo.netip.CameraSpeaker.syncIfNeeded(camera, if (cloud) target else camera) }
         if (remote || cloud) return@LaunchedEffect
         delay(1_500)
         // Câmeras salvas antes desta versão: busca a lista de qualidades por ONVIF.

@@ -27,6 +27,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Lock
@@ -109,6 +110,7 @@ fun SettingsScreen(
         "lock" -> { SubPage(t("Bloqueio do app"), modifier, back) { LockPage() }; return }
         "floating" -> { SubPage(t("Câmera flutuante"), modifier, back) { FloatingSetup() }; return }
         "video" -> { SubPage(t("Vídeo"), modifier, back) { VideoPage() }; return }
+        "sound" -> { SubPage(t("Som"), modifier, back) { SoundPage() }; return }
         "appearance" -> { SubPage(t("Aparência"), modifier, back) { AppearancePage() }; return }
         "language" -> { SubPage(t("Idioma"), modifier, back) { LanguagePage() }; return }
         "network" -> {
@@ -147,6 +149,7 @@ fun SettingsScreen(
         }
         OutlinedCard(padding = PaddingValues(0.dp)) {
             MenuLine(Icons.Rounded.VideoSettings, t("Vídeo"), t("Qualidade, som, prévia ao vivo")) { onPage("video") }
+            MenuLine(Icons.Rounded.VolumeUp, t("Som"), t("Som da câmera %d%% • voz da câmera %d%%", settings.cameraVolume, settings.speakerVolume)) { onPage("sound") }
             MenuLine(Icons.Rounded.Palette, t("Aparência"), t("Tema e cores")) { onPage("appearance") }
             MenuLine(Icons.Rounded.Language, t("Idioma"), settings.language.label) { onPage("language") }
         }
@@ -553,23 +556,45 @@ private fun VideoPage() {
             checked = settings.rtspTcp,
             onChange = { on -> App.settings.update { it.copy(rtspTcp = on) } }
         )
-        TonalCard {
-            var vol by remember(settings.cameraVolume) { mutableStateOf(settings.cameraVolume.toFloat()) }
-            Text(t("Volume do som da câmera"), style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(4.dp))
-            Text(
-                t("%d%% • 50%% é o volume original da câmera; acima disso o som fica mais alto.", vol.toInt()),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            androidx.compose.material3.Slider(
-                value = vol,
-                onValueChange = { vol = it },
-                onValueChangeFinished = { App.settings.update { it.copy(cameraVolume = vol.toInt()) } },
-                valueRange = 0f..100f,
-                steps = 19
-            )
+    }
+}
+
+// ---------------- Som ----------------
+
+@Composable
+private fun VolumeCard(title: String, description: String, value: Int, onDone: (Int) -> Unit) {
+    TonalCard {
+        var vol by remember(value) { mutableStateOf(value.toFloat()) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text("${vol.toInt()}%", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
         }
+        Spacer(Modifier.height(4.dp))
+        Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        androidx.compose.material3.Slider(
+            value = vol,
+            onValueChange = { vol = it },
+            onValueChangeFinished = { onDone(vol.toInt()) },
+            valueRange = 0f..100f,
+            steps = 19
+        )
+    }
+}
+
+@Composable
+private fun SoundPage() {
+    val settings by App.settings.state.collectAsState()
+    PageColumn {
+        VolumeCard(
+            t("Som da câmera no app"),
+            t("O que o microfone da câmera capta, tocando no seu celular. 50% é o volume original; acima disso fica mais alto."),
+            settings.cameraVolume
+        ) { v -> App.settings.update { it.copy(cameraVolume = v) } }
+        VolumeCard(
+            t("Voz da câmera"),
+            t("O alto-falante da própria câmera: a voz que fala \"conectando\", \"Wi-Fi conectado\" e também a sua voz no Falar. Vale para todas as câmeras ICSee/Xmeye."),
+            settings.speakerVolume
+        ) { v -> App.settings.update { it.copy(speakerVolume = v) } }
         SwitchRow(
             title = t("Começar sem som"),
             description = t("As câmeras abrem mudas; toque no alto-falante para ouvir."),

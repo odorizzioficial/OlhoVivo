@@ -77,6 +77,8 @@ data class Camera(
     val serial: String = "",
     /** Senha de acesso pela nuvem (câmeras novas do ICSee). Lida em casa, usada na rua. */
     val cloudToken: String = "",
+    /** Volume do alto-falante que o app já gravou nesta câmera (-1 = nunca). */
+    val speakerApplied: Int = -1,
     /** 0 = descobrir pela imagem, 1 = uma lente, 2 = duas lentes (imagens empilhadas). */
     val lenses: Int = 0,
     /** Todos os fluxos que a câmera oferece (para escolher UHD / FHD / SD). */
@@ -229,6 +231,7 @@ data class Camera(
         put("profileToken", profileToken)
         put("serial", serial)
         put("cloudToken", cloudToken)
+        put("speakerApplied", speakerApplied)
         put("lenses", lenses)
         put("ptzInvertX", ptzInvertX)
         put("ptzInvertY", ptzInvertY)
@@ -263,6 +266,7 @@ data class Camera(
             profileToken = o.optString("profileToken"),
             serial = o.optString("serial"),
             cloudToken = o.optString("cloudToken"),
+            speakerApplied = o.optInt("speakerApplied", -1),
             lenses = o.optInt("lenses", 0),
             ptzInvertX = o.optBoolean("ptzInvertX", false),
             ptzInvertY = o.optBoolean("ptzInvertY", false),

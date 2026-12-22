@@ -73,6 +73,18 @@ class OlhoVivoApp : Application() {
                     runCatching { com.odorizzi.olhovivo.auth.GoogleAccount.syncUp() }
                 }
         }
+        // Volume do alto-falante das câmeras: ao mudar em Ajustes > Som, grava em todas.
+        App.scope.launch {
+            App.settings.state.map { it.speakerVolume }.distinctUntilChanged().collect {
+                kotlinx.coroutines.withContext(Dispatchers.IO) {
+                    App.cameras.cameras.value.forEach { cam ->
+                        kotlinx.coroutines.withTimeoutOrNull(15_000) {
+                            com.odorizzi.olhovivo.netip.CameraSpeaker.syncIfNeeded(cam)
+                        }
+                    }
+                }
+            }
+        }
         // Em casa, atualiza o IP público das câmeras com portas abertas pelo app.
         App.scope.launch { com.odorizzi.olhovivo.net.RemoteAccess.refreshPublicIp() }
         // Em casa, guarda o número de série das câmeras (usado pela nuvem P2P na rua).
