@@ -1,43 +1,90 @@
-name: Gerar APK
+name: Publicar versão
 
-# Ao criar uma tag v1.0.1, v1.1.0... o GitHub compila o APK assinado e cria o
-# release com ele anexado. É esse release que a aba "Atualizar" do app encontra.
+# Publica a atualização sozinho: a cada envio para a main, se a versão do app
+# (versaoApp em app/build.gradle.kts) ainda não tem release, o GitHub compila o
+# APK assinado com a sua chave e cria o release vX.Y.Z com ele. O app instalado
+# encontra esse release e oferece a atualização.
+#
+# Secrets necessários (Settings > Secrets and variables > Actions):
+#   KEYSTORE_BASE64    a sua chave (.jks / keystore) em base64
+#   KEYSTORE_PASSWORD  senha do keystore
+#   KEY_ALIAS          alias da chave
+#   KEY_PASSWORD       senha da chave
+#   JF_APP_UUID, JF_APP_KEY, JF_APP_SECRET, JF_MOVED_CARD  chaves da JFTech (nuvem)
+
 on:
   push:
-    tags:
-      - "v*"
+    branches: [ main ]
+    paths:
+      - "app/**"
+      - "gradle/**"
+      - "*.gradle.kts"
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
+      - name: Ler a versão
+        id: versao
+        run: |
+          VER=$(grep -oP 'val versaoApp = "\K[^"]+' app/build.gradle.kts)
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VER" >/dev/null; then
+            echo "A versão $VER já foi publicada. Para lançar outra, aumente versaoApp e versaoCodigo."
+            echo "nova=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "nova=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-java@v4
+        if: steps.versao.outputs.nova == 'true'
         with:
           distribution: temurin
           java-version: "17"
 
       - uses: gradle/actions/setup-gradle@v4
+        if: steps.versao.outputs.nova == 'true'
         with:
           gradle-version: "8.9"
 
-      - name: Preparar chave de assinatura
+      - name: Preparar chave de assinatura e chaves da nuvem
+        if: steps.versao.outputs.nova == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          JF_APP_UUID: ${{ secrets.JF_APP_UUID }}
+          JF_APP_KEY: ${{ secrets.JF_APP_KEY }}
+          JF_APP_SECRET: ${{ secrets.JF_APP_SECRET }}
+          JF_MOVED_CARD: ${{ secrets.JF_MOVED_CARD }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Falta o secret KEYSTORE_BASE64: sem a sua chave a atualização não instalaria por cima."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          if [ -n "$JF_APP_UUID" ]; then
+            {
+              echo "jf.appUuid=$JF_APP_UUID"
+              echo "jf.appKey=$JF_APP_KEY"
+              echo "jf.appSecret=$JF_APP_SECRET"
+              echo "jf.movedCard=${JF_MOVED_CARD:-5}"
+            } > jftech.properties
           else
-            echo "Sem o secret KEYSTORE_BASE64: o APK sairá sem assinatura de release."
+            echo "::warning::Sem as chaves da JFTech: o acesso pela nuvem não vai funcionar nesta versão."
           fi
 
       - name: Compilar APK de release
+        if: steps.versao.outputs.nova == 'true'
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -45,8 +92,11 @@ jobs:
         run: gradle assembleRelease --no-daemon
 
       - name: Publicar release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: steps.versao.outputs.nova == 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.versao.outputs.ver }}
+          name: OlhoVivo ${{ steps.versao.outputs.ver }}
+          target_commitish: ${{ github.sha }}
           files: app/build/outputs/apk/release/*.apk
           generate_release_notes: true
