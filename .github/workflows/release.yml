@@ -18,6 +18,7 @@ on:
     paths:
       - "app/**"
       - "gradle/**"
+      - "gradle.properties"
       - "*.gradle.kts"
   workflow_dispatch:
 
