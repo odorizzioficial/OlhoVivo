@@ -7,8 +7,8 @@ plugins {
 }
 
 // Versão em um lugar só: usada no app e no nome do arquivo gerado.
-val versaoApp = "1.9.2"
-val versaoCodigo = 16
+val versaoApp = "1.10.0"
+val versaoCodigo = 17
 
 android {
     namespace = "com.odorizzi.olhovivo"
@@ -146,6 +146,10 @@ dependencies {
 
     // QR Code do número de série da câmera (tela "Sobre o dispositivo")
     implementation("com.google.zxing:core:3.5.3")
+
+    // Vigia com IA: detector offline (TensorFlow Lite) e, opcional, Claude pela SDK oficial
+    implementation("org.tensorflow:tensorflow-lite:2.16.1")
+    implementation("com.anthropic:anthropic-java:3.26.0")
 
     // Leitor de QR Code (câmera sem pedir permissão) e leitura de QR em foto da galeria
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")

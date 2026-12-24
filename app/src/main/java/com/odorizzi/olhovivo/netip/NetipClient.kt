@@ -363,6 +363,34 @@ class NetipClient(
         if (ret !in OK_CODES) throw NetipException(ret, message(ret))
     }
 
+    /**
+     * Foto do momento (JPEG), pedida à câmera sem abrir vídeo. Null se a
+     * câmera não souber tirar foto por este comando. Só na rede (não pela nuvem).
+     */
+    fun snapshot(channel: Int = 0): ByteArray? = synchronized(lock) {
+        if (cloud != null) return null
+        send(SNAP_REQ, JSONObject().put("Name", "OPSNAP").put("SessionID", sessionId)
+            .put("OPSNAP", JSONObject().put("Channel", channel)))
+        val inp = input ?: throw IOException("Sem conexão com a câmera")
+        repeat(16) {
+            val header = ByteArray(20)
+            inp.readFully(header)
+            val bb = ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN)
+            val replyId = bb.getShort(14).toInt() and 0xFFFF
+            val len = bb.getInt(16)
+            if (len < 0 || len > 8 * 1024 * 1024) throw IOException("Resposta inválida da câmera")
+            val data = ByteArray(len)
+            inp.readFully(data)
+            if (replyId == SNAP_REQ + 1 || replyId == SNAP_REQ) {
+                val start = (0 until minOf(data.size - 1, 64)).firstOrNull {
+                    data[it] == 0xFF.toByte() && data[it + 1] == 0xD8.toByte()
+                } ?: return null
+                return if (start == 0) data else data.copyOfRange(start, data.size)
+            }
+        }
+        return null
+    }
+
     // ---------------- Baixo nível ----------------
 
     fun send(msgId: Int, body: JSONObject) {
@@ -458,6 +486,7 @@ class NetipClient(
         const val DOWNLOAD_DATA = 1426
         const val FILE_QUERY = 1440
         const val DISK_MANAGER = 1460
+        const val SNAP_REQ = 1560
 
         private val OK_CODES = setOf(100, 150, 515)
 

@@ -47,7 +47,7 @@ object AppBackup {
     private const val STATE_PREFS = "backup"
 
     /** Preferências do app que entram no backup. */
-    private val PREFS = listOf("settings", "ptz_overlay", "floating", "cloud_p2p")
+    private val PREFS = listOf("settings", "ptz_overlay", "floating", "cloud_p2p", "ai")
 
     data class Status(
         val enabled: Boolean = true,

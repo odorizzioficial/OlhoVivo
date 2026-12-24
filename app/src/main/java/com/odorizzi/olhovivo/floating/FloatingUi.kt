@@ -309,6 +309,8 @@ private class FloatingPopup(
             setMargins(m, m, m, m)
         })
 
+        addActionMenu()
+
         gl.onSurfaceReady = { slot, surface -> if (slot == 0) stream?.setSurface(surface) }
         setupGestures(touch)
         wm.addView(root, lp)
@@ -418,6 +420,123 @@ private class FloatingPopup(
         }
     }
 
+    // ---------- Botão flutuante: foto e gravação ----------
+    private var recording = false
+    private var recordStart = 0L
+    private var recTicker: Job? = null
+    private lateinit var fab: TextView
+    private lateinit var menu: LinearLayout
+    private lateinit var recItem: TextView
+
+    private fun toast(text: String) =
+        android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
+
+    private fun pill(text: String, onClick: () -> Unit) = TextView(context).apply {
+        this.text = text
+        setTextColor(0xFFFFFFFF.toInt())
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        setTypeface(typeface, Typeface.BOLD)
+        val p = (10 * metrics.density).toInt()
+        setPadding(p, p / 2, p, p / 2)
+        background = GradientDrawable().apply { cornerRadius = 40 * metrics.density; setColor(0xCC000000.toInt()) }
+        setOnClickListener { onClick() }
+    }
+
+    private fun addActionMenu() {
+        val m = (6 * metrics.density).toInt()
+        val size = (34 * metrics.density).toInt()
+        menu = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            visibility = View.GONE
+        }
+        menu.addView(pill("📷 " + t("Foto")) { takePhoto(); menu.visibility = View.GONE },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = m })
+        recItem = pill("⏺ " + t("Gravar")) { toggleRecord(); menu.visibility = View.GONE }
+        menu.addView(recItem)
+        root.addView(menu, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply {
+            setMargins(m, m, size + m * 2, m)
+        })
+        fab = TextView(context).apply {
+            text = "⋯"
+            setTextColor(0xFFFFFFFF.toInt())
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x99000000.toInt()) }
+            setOnClickListener { menu.visibility = if (menu.visibility == View.VISIBLE) View.GONE else View.VISIBLE }
+        }
+        root.addView(fab, FrameLayout.LayoutParams(size, size, Gravity.BOTTOM or Gravity.END).apply { setMargins(m, m, m, m) })
+    }
+
+    private fun takePhoto() {
+        scope.launch {
+            val c = cloud
+            val bmp = if (c != null) {
+                val f = kotlinx.coroutines.withContext(Dispatchers.IO) { c.capture() }
+                f?.let { kotlinx.coroutines.withContext(Dispatchers.IO) { android.graphics.BitmapFactory.decodeFile(it.absolutePath) } }.also { f?.delete() }
+            } else com.odorizzi.olhovivo.util.Snapshot.capture(gl)
+            if (bmp == null) { toast(t("Espere a imagem aparecer")); return@launch }
+            val ok = com.odorizzi.olhovivo.util.Snapshot.save(context, bmp, camera.name)
+            toast(if (ok) t("Foto salva em Imagens/OlhoVivo") else t("Não foi possível salvar a foto"))
+        }
+    }
+
+    private fun toggleRecord() {
+        if (recording) { stopRecord(); return }
+        val c = cloud
+        if (c != null) {
+            if (c.startRecord()) onRecording(true) else toast(t("Não deu para gravar"))
+            return
+        }
+        if (stream?.status != LiveStatus.LIVE) { toast(t("Espere a imagem aparecer")); return }
+        val file = java.io.File(context.cacheDir, "rec_${System.currentTimeMillis()}.mp4")
+        gl.startRecording(file) { ok ->
+            scope.launch { if (ok) onRecording(true) else toast(t("Este celular não conseguiu gravar")) }
+        }
+    }
+
+    private fun onRecording(on: Boolean) {
+        recording = on
+        recTicker?.cancel()
+        if (on) {
+            recordStart = System.currentTimeMillis()
+            recItem.text = "⏹ " + t("Parar")
+            recTicker = scope.launch {
+                while (isActive && recording) {
+                    val sec = (System.currentTimeMillis() - recordStart) / 1000
+                    fab.text = String.format(java.util.Locale.US, "%d:%02d", sec / 60, sec % 60)
+                    fab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+                    (fab.background as? GradientDrawable)?.setColor(0xCCD32F2F.toInt())
+                    delay(500)
+                }
+            }
+        } else {
+            recItem.text = "⏺ " + t("Gravar")
+            fab.text = "⋯"
+            fab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            (fab.background as? GradientDrawable)?.setColor(0x99000000.toInt())
+        }
+    }
+
+    private fun stopRecord() {
+        val c = cloud
+        onRecording(false)
+        if (c != null) {
+            scope.launch {
+                val file = kotlinx.coroutines.withContext(Dispatchers.IO) { c.stopRecord() }
+                val ok = file != null && com.odorizzi.olhovivo.util.Snapshot.saveVideo(context, file, camera.name)
+                file?.delete()
+                toast(if (ok) t("Vídeo salvo em Mídia") else t("Nada foi gravado"))
+            }
+            return
+        }
+        gl.stopRecording { file ->
+            App.scope.launch {
+                val ok = file != null && com.odorizzi.olhovivo.util.Snapshot.saveVideo(context, file, camera.name)
+                toast(if (ok) t("Vídeo salvo em Filmes/OlhoVivo") else t("Nada foi gravado"))
+            }
+        }
+    }
+
     private fun lensLabel(): String = when (lens) {
         LensView.TOP -> t("Lente 1")
         LensView.BOTTOM -> t("Lente 2")
@@ -441,6 +560,7 @@ private class FloatingPopup(
     fun close() {
         if (closed) return
         closed = true
+        if (recording) stopRecord()
         save()
         watcher?.cancel()
         stream?.release()

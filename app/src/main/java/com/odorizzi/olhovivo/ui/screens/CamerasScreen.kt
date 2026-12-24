@@ -96,6 +96,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.odorizzi.olhovivo.player.rememberLiveStream
 import com.odorizzi.olhovivo.ui.components.CircleIcon
 import com.odorizzi.olhovivo.ui.components.OutlinedCard
@@ -141,6 +142,18 @@ fun CamerasScreen(
             }
         }
         val listMode = settings.previewMode == PreviewMode.LIST
+        var refreshing by remember { mutableStateOf(false) }
+        val refreshScope = androidx.compose.runtime.rememberCoroutineScope()
+        @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+        androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+            isRefreshing = refreshing,
+            onRefresh = {
+                refreshing = true
+                PreviewRefresh.refreshAll()
+                refreshScope.launch { delay(1_500); refreshing = false }
+            },
+            modifier = Modifier.fillMaxSize()
+        ) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(if (listMode) 1 else settings.gridColumns.coerceIn(1, 2)),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
@@ -171,6 +184,7 @@ fun CamerasScreen(
                     modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
                 )
             }
+        }
         }
     }
 
@@ -265,12 +279,29 @@ private fun CameraCard(
     var thumb by remember(camera.id) { mutableStateOf(ThumbCache.peek(camera.id)) }
     LaunchedEffect(camera.id) { if (thumb == null) thumb = ThumbCache.load(context, camera.id) }
     // Imagem parada / lista: conecta só até pegar uma imagem nova e desliga.
-    var capturing by remember(camera.id, mode) { mutableStateOf(mode != PreviewMode.LIVE) }
+    // Atualiza no máximo a cada 1 minuto (rolar a lista não reconecta).
+    var capturing by remember(camera.id, mode) { mutableStateOf(mode != PreviewMode.LIVE && PreviewRefresh.due(camera.id)) }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(camera.id, mode) {
+        if (mode == PreviewMode.LIVE) return@LaunchedEffect
+        while (true) {
+            delay(PreviewRefresh.waitMs(camera.id))
+            if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) && PreviewRefresh.due(camera.id)) {
+                capturing = true
+            } else delay(5_000)
+        }
+    }
+
     val wantStream = target != null && (mode == PreviewMode.LIVE || capturing)
 
     var muted by rememberSaveable(camera.id) { mutableStateOf(settings.startMuted) }
     var menu by remember { mutableStateOf(false) }
     var streamRef by remember { mutableStateOf<LiveStream?>(null) }
+    val refreshTick by PreviewRefresh.tick.collectAsState()
+    LaunchedEffect(refreshTick) {
+        if (refreshTick == 0) return@LaunchedEffect
+        if (mode == PreviewMode.LIVE) streamRef?.reconnect() else capturing = true
+    }
 
     val thumbAspect = thumb?.let { it.width.toFloat() / it.height }
     val st = streamRef
@@ -327,6 +358,7 @@ private fun CameraCard(
                     onStream = { streamRef = it },
                     onThumb = { bmp ->
                         thumb = bmp
+                        PreviewRefresh.done(camera.id)
                         if (mode != PreviewMode.LIVE) capturing = false
                     }
                 )
@@ -616,4 +648,16 @@ fun VideoOverlay(stream: com.odorizzi.olhovivo.player.CameraStream, compact: Boo
             }
         }
     }
+}
+
+/** Imagem parada da lista: quando cada câmera pegou a última foto, e o "puxar para atualizar". */
+object PreviewRefresh {
+    private const val EVERY_MS = 60_000L
+    private val last = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    val tick = kotlinx.coroutines.flow.MutableStateFlow(0)
+
+    fun due(id: String) = System.currentTimeMillis() - (last[id] ?: 0L) >= EVERY_MS
+    fun waitMs(id: String) = (EVERY_MS - (System.currentTimeMillis() - (last[id] ?: 0L))).coerceIn(1_000L, EVERY_MS)
+    fun done(id: String) { last[id] = System.currentTimeMillis() }
+    fun refreshAll() { last.clear(); tick.value++ }
 }

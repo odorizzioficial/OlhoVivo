@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Lock
@@ -125,6 +126,7 @@ fun SettingsScreen(
             }
             return
         }
+        "ai" -> { SubPage(t("Vigia com IA"), modifier, back) { com.odorizzi.olhovivo.ui.screens.AiPage() }; return }
         "backup" -> { SubPage(t("Backup"), modifier, back) { BackupPage() }; return }
         "about" -> { SubPage(t("Sobre"), modifier, back) { AboutAppPage() }; return }
     }
@@ -150,6 +152,7 @@ fun SettingsScreen(
         OutlinedCard(padding = PaddingValues(0.dp)) {
             MenuLine(Icons.Rounded.VideoSettings, t("Vídeo"), t("Qualidade, som, prévia ao vivo")) { onPage("video") }
             MenuLine(Icons.Rounded.VolumeUp, t("Som"), t("Som da câmera %d%% • voz da câmera %d%%", settings.cameraVolume, settings.speakerVolume)) { onPage("sound") }
+            MenuLine(Icons.Rounded.Shield, t("Vigia com IA"), aiSummary()) { onPage("ai") }
             MenuLine(Icons.Rounded.Palette, t("Aparência"), t("Tema e cores")) { onPage("appearance") }
             MenuLine(Icons.Rounded.Language, t("Idioma"), settings.language.label) { onPage("language") }
         }

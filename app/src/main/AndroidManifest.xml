@@ -24,6 +24,8 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Adicionar câmera nova por Bluetooth -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
@@ -110,6 +112,17 @@
             android:name=".floating.FloatingOverlayService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+
+        <!-- Vigia com IA (detecção offline em segundo plano) -->
+        <service
+            android:name=".ai.WatchService"
+            android:exported="false"
+            android:process=":ai"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Monitoramento das câmeras de segurança do usuário com detecção de pessoas e animais" />
+        </service>
 
         <!-- Bloco "Câmera flutuante" nas Configurações rápidas -->
         <service

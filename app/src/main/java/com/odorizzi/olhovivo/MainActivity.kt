@@ -41,6 +41,12 @@ class MainActivity : FragmentActivity() {
     private val locked = mutableStateOf(false)
     private var stoppedAt = 0L
 
+    override fun onResume() {
+        super.onResume()
+        // Vigia com IA: garante que está rodando se estiver ligado.
+        com.odorizzi.olhovivo.ai.WatchService.sync(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -68,6 +74,7 @@ class MainActivity : FragmentActivity() {
                             com.odorizzi.olhovivo.ui.screens.WelcomeScreen()
                         } else {
                             MainScreen()
+                            com.odorizzi.olhovivo.ui.screens.AskPermissionsOnce()
                         }
                     }
                 }

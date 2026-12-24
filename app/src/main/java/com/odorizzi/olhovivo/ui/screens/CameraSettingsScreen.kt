@@ -569,19 +569,28 @@ private fun EncodePage(camera: Camera, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var reload by remember { mutableIntStateOf(0) }
-    val (loading, data, error) = rememberNetip(camera, reload) { it.getConfig("Simplify.Encode") }
+    val (loading, both, error) = rememberNetip(camera, reload) {
+        it.getConfig("Simplify.Encode") to runCatching { it.getConfig("EncodeCapability", NetipClient.ABILITY) }.getOrNull()
+    }
     var saving by remember { mutableStateOf(false) }
     SettingsScaffold("Vídeo e áudio", onBack) {
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (error.isNotBlank()) ErrorText(error)
-        val value = data ?: return@SettingsScaffold
+        val value = both?.first ?: return@SettingsScaffold
+        val allowed = resolutionsAllowed(both.second)
         val enc = CameraControls.first(value) ?: return@SettingsScaffold
         listOf("MainFormat" to "Fluxo principal (máxima qualidade)", "ExtraFormat" to "Fluxo leve (SD)").forEach { (k, title) ->
             val fmt = enc.optJSONObject(k) ?: return@forEach
             SectionLabel(title)
             BoolSwitch(fmt, "AudioEnable", "Áudio da câmera (microfone)", "Necessário para ouvir o som da câmera")
             val v = fmt.optJSONObject("Video") ?: return@forEach
-            if (v.has("Resolution")) InfoRow("Resolução", v.optString("Resolution"))
+            if (v.has("Resolution")) {
+                if (k == "MainFormat" && allowed.isNotEmpty()) {
+                    ChoiceRow("Resolução (escolha a maior para 4K)", allowed.map { it to resolutionName(it) }, v.optString("Resolution")) {
+                        v.put("Resolution", it)
+                    }
+                } else InfoRow("Resolução", resolutionName(v.optString("Resolution")))
+            }
             if (v.has("Compression")) {
                 ChoiceRow("Compressão", listOf("H.264" to "H.264", "H.265" to "H.265"), v.optString("Compression")) {
                     v.put("Compression", it)
@@ -1397,4 +1406,44 @@ private fun RemotePage(camera: Camera, onBack: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+}
+
+/** Nomes das resoluções da Xiongmai, na ordem dos bits da máscara da câmera. */
+private val XM_RESOLUTIONS = listOf(
+    "D1", "HD1", "BCIF", "CIF", "QCIF", "VGA", "QVGA", "SVCD", "QQVGA", "ND1", "650TVL", "720P", "1_3M",
+    "UXGA", "1080P", "WUXGA", "2_5M", "3M", "5M", "1080N", "4M", "6M", "8M", "12M", "4K", "720N", "WSVGA",
+    "NHD", "3M_N", "4M_N", "5M_N", "4K_N"
+)
+
+private fun resolutionName(code: String): String = when (code) {
+    "4K", "8M" -> "$code (4K)"
+    "5M", "4M", "3M" -> "$code (2K)"
+    "1080P", "1080N" -> "$code (Full HD)"
+    "720P", "720N" -> "$code (HD)"
+    else -> code
+}
+
+/** Resoluções que a câmera aceita no fluxo principal (da maior para a menor). */
+private fun resolutionsAllowed(ability: Any?): List<String> {
+    val enc = (ability as? JSONObject) ?: return emptyList()
+    var mask = 0L
+    fun scan(o: Any?) {
+        when (o) {
+            is JSONObject -> o.keys().forEach { k ->
+                val v = o.opt(k)
+                if (k == "ImageSizePerChannel" || k == "ExImageSizePerChannel" || k == "MaxEncodePowerPerChannel") Unit
+                if (k == "ImageSizePerChannel") {
+                    val first = (v as? JSONArray)?.opt(0) ?: v
+                    val n = first.toString().removePrefix("0x").removePrefix("0X")
+                    runCatching { mask = mask or n.toLong(16) }
+                } else scan(v)
+            }
+            is JSONArray -> (0 until o.length()).forEach { scan(o.opt(it)) }
+        }
+    }
+    scan(enc)
+    if (mask == 0L) return emptyList()
+    val order = listOf("4K", "8M", "6M", "5M", "4M", "3M", "2_5M", "1080P", "1080N", "720P", "D1")
+    val bits = XM_RESOLUTIONS.filterIndexed { i, _ -> mask and (1L shl i) != 0L }
+    return order.filter { it in bits }
 }

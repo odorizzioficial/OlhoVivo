@@ -29,7 +29,7 @@ data class AppSettings(
     val lockOnLeave: Boolean = true,
     /** Tempo fora do app até pedir o desbloqueio: 0 = imediato, 10, 15 ou 30 segundos. */
     val lockDelaySec: Int = 0,
-    val previewMode: PreviewMode = PreviewMode.LIVE,
+    val previewMode: PreviewMode = PreviewMode.STATIC,
     val language: AppLanguage = AppLanguage.PT_BR,
     /** Atalho volume + e − juntos para a câmera flutuante. */
     val volumeShortcut: Boolean = true,
@@ -92,7 +92,8 @@ class SettingsRepository(context: Context) {
         pinLength = prefs.getInt("pinLength", 0),
         lockOnLeave = prefs.getBoolean("lockOnLeave", true),
         lockDelaySec = prefs.getInt("lockDelaySec", 0),
-        previewMode = runCatching { PreviewMode.valueOf(prefs.getString("previewMode", "LIVE")!!) }.getOrDefault(PreviewMode.LIVE),
+        previewMode = if (!prefs.getBoolean("previewStaticV2", false)) PreviewMode.STATIC
+            else runCatching { PreviewMode.valueOf(prefs.getString("previewMode", "STATIC")!!) }.getOrDefault(PreviewMode.STATIC),
         language = runCatching { AppLanguage.valueOf(prefs.getString("language", "PT_BR")!!) }.getOrDefault(AppLanguage.PT_BR),
         volumeShortcut = prefs.getBoolean("volumeShortcut", true),
         floatOnLeave = prefs.getBoolean("floatOnLeave", false),
@@ -118,6 +119,7 @@ class SettingsRepository(context: Context) {
             .putBoolean("lockOnLeave", s.lockOnLeave)
             .putInt("lockDelaySec", s.lockDelaySec)
             .putString("previewMode", s.previewMode.name)
+            .putBoolean("previewStaticV2", true)
             .putString("language", s.language.name)
             .putBoolean("volumeShortcut", s.volumeShortcut)
             .putBoolean("floatOnLeave", s.floatOnLeave)

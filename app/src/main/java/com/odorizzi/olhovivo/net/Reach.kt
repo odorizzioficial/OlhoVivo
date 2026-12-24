@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.concurrent.ConcurrentHashMap
@@ -60,6 +61,30 @@ object Reach {
 
     fun invalidate() {
         cache.clear()
+        runCatching { Cloud.resetLogins() }
+        prewarm()
+    }
+
+    private var prewarmJob: kotlinx.coroutines.Job? = null
+
+    /**
+     * Rede mudou (outro Wi-Fi, dados móveis, volta para casa): já descobre o
+     * caminho de todas as câmeras ao mesmo tempo e entra pela nuvem nas que
+     * precisam. Assim, ao abrir o app, as câmeras já estão prontas.
+     */
+    private fun prewarm() {
+        if (!Cloud.ready) return
+        prewarmJob?.cancel()
+        prewarmJob = App.scope.launch {
+            kotlinx.coroutines.delay(2_000) // a rede nova assenta
+            val cams = runCatching { App.cameras.cameras.value }.getOrDefault(emptyList())
+            cams.map { cam ->
+                launch(Dispatchers.IO) {
+                    val target = runCatching { resolveNow(cam) }.getOrNull() ?: return@launch
+                    if (target.isCloudView) runCatching { Cloud.login(cam) }
+                }
+            }
+        }
     }
 
     /** Porta usada para testar se a câmera responde. */
@@ -133,5 +158,6 @@ object Reach {
         true
     }.getOrDefault(false)
 
-    private const val CACHE_MS = 60_000L
+    // A rota vale até a rede do celular mudar (aí é refeita na hora).
+    private const val CACHE_MS = 30 * 60_000L
 }

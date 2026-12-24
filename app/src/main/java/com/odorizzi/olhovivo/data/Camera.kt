@@ -44,12 +44,14 @@ data class StreamOption(val url: String, val width: Int = 0, val height: Int = 0
 
         fun qualityLabel(w: Int, h: Int): String {
             if (w <= 0 || h <= 0) return ""
-            val stacked = w.toFloat() / h < 1.2f
-            val ref = if (stacked) w else maxOf(w, h)
+            // Pelo total de pixels: câmeras de 2 lentes empilham as imagens
+            // (ex.: 2560×2880 = 2 × 4 MP = "4K" na caixa).
+            val px = w.toLong() * h
             return when {
-                ref >= 3000 -> "UHD"
-                ref >= 1900 -> "FHD"
-                ref >= 1200 -> "HD"
+                px >= 7_000_000 -> "4K"
+                px >= 3_000_000 -> "2K"
+                px >= 1_900_000 -> "FHD"
+                px >= 800_000 -> "HD"
                 else -> "SD"
             }
         }

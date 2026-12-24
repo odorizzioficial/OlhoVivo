@@ -1,6 +1,6 @@
 # Política de Privacidade do OlhoVivo
 
-Última atualização: 22 de dezembro de 2026
+Última atualização: 24 de dezembro de 2026
 
 O OlhoVivo é um app gratuito, sem anúncios, para ver câmeras IP.
 
@@ -23,6 +23,11 @@ Você pode sair da conta a qualquer momento em Ajustes > Backup, e remover o ace
 ## Acesso fora de casa
 
 Para ver as câmeras pelos dados móveis, o app usa o serviço de nuvem P2P do fabricante das câmeras (Xiongmai/JFTech), com o número de série e o login da câmera, do mesmo jeito que o app oficial do fabricante.
+
+## Vigia com IA (opcional)
+
+- A IA offline roda **no próprio celular**: as imagens das câmeras não saem do aparelho. O modelo de IA é baixado uma vez dos servidores do Google (TensorFlow).
+- Se você ligar a **IA da nuvem** (Gemini, Claude ou ChatGPT) e colocar **a sua chave de API**, a foto do momento do aviso é enviada direto do seu celular para o serviço escolhido, só para descrever a cena. O desenvolvedor não recebe essas imagens. Cada serviço segue a própria política de privacidade.
 
 ## O que o app não faz
 

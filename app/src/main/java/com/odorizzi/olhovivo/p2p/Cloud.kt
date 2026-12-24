@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.resume
@@ -143,14 +144,31 @@ object Cloud {
         registered[sn] = key
     }
 
-    /** Conecta na câmera pela nuvem. True se deu certo (até ~20 s). */
+    /** A rede mudou: as conexões antigas pela nuvem não valem mais. */
+    fun resetLogins() {
+        loggedIn.clear()
+    }
+
+    /** Conecta na câmera pela nuvem (tenta 2 vezes: direto e, se falhar, de novo pelo servidor). */
     suspend fun login(camera: Camera): Boolean {
+        if (loginOnce(camera)) return true
+        if (!ready || !supports(camera)) return false
+        kotlinx.coroutines.delay(800)
+        return loginOnce(camera)
+    }
+
+    private val loginLocks = java.util.concurrent.ConcurrentHashMap<String, kotlinx.coroutines.sync.Mutex>()
+
+    private suspend fun loginOnce(camera: Camera): Boolean =
+        loginLocks.getOrPut(camera.serial) { kotlinx.coroutines.sync.Mutex() }.withLock { loginInner(camera) }
+
+    private suspend fun loginInner(camera: Camera): Boolean {
         if (!ready || !supports(camera)) return false
         if (camera.serial in loggedIn) return true
         return withContext(Dispatchers.Main) {
             runCatching { register(camera) }.onFailure { Log.w(TAG, "register", it) }
             // Pergunta ao servidor se a câmera está online (e por qual caminho) antes de entrar.
-            withTimeoutOrNull(8_000) {
+            withTimeoutOrNull(5_000) {
                 suspendCancellableCoroutine { cont ->
                     val started = runCatching {
                         LocalAccountManager.getInstance().updateDevStateFromServer(object : com.manager.account.BaseAccountManager.OnDevStateListener {

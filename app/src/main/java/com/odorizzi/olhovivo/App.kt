@@ -24,6 +24,14 @@ object App {
     var restoredOnStart = false
         private set
 
+    /** Processo do vigia: só câmeras, ajustes e rede. */
+    fun initAi(app: Application) {
+        cameras = CameraStore(app)
+        settings = SettingsRepository(app)
+        com.odorizzi.olhovivo.net.Reach.init(app)
+        com.odorizzi.olhovivo.ai.AiStore.init(app)
+    }
+
     fun init(app: Application) {
         com.odorizzi.olhovivo.data.AppBackup.init(app)
         com.odorizzi.olhovivo.auth.GoogleAccount.init(app)
@@ -31,6 +39,7 @@ object App {
         // Reinstalou e o Android devolveu o backup: volta tudo antes de ler os ajustes.
         restoredOnStart = runCatching { com.odorizzi.olhovivo.data.AppBackup.autoRestoreIfFresh(app, cameras) }.getOrDefault(false)
         settings = SettingsRepository(app)
+        com.odorizzi.olhovivo.ai.AiStore.init(app)
         com.odorizzi.olhovivo.net.Reach.init(app)
         com.odorizzi.olhovivo.p2p.Cloud.init(app)
     }
@@ -40,6 +49,11 @@ object App {
 class OlhoVivoApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        if (processName().endsWith(":ai")) {
+            // Processo só do Vigia com IA: o mínimo, sem nuvem/backup/atalhos.
+            App.initAi(this)
+            return
+        }
         App.init(this)
         registerActivityLifecycleCallbacks(AppForeground.callbacks)
         if (App.restoredOnStart) {
@@ -59,9 +73,22 @@ class OlhoVivoApp : Application() {
                     }
                 }
         }
+        // Vigia com IA (processo ":ai"): reinicia para ler os ajustes novos quando mudam.
+        App.scope.launch {
+            var first = true
+            kotlinx.coroutines.flow.combine(com.odorizzi.olhovivo.ai.AiStore.state, App.cameras.cameras) { ai, cams ->
+                ai.toString() + cams.joinToString { it.id + it.host + it.password + it.netipPort }
+            }
+                .distinctUntilChanged()
+                .debounce(1_500)
+                .collect {
+                    if (first) { first = false; com.odorizzi.olhovivo.ai.WatchService.sync(this@OlhoVivoApp) }
+                    else com.odorizzi.olhovivo.ai.WatchService.restart(this@OlhoVivoApp)
+                }
+        }
         // Backup automático: alguns segundos depois de cada mudança nas câmeras ou nos ajustes.
         App.scope.launch {
-            kotlinx.coroutines.flow.combine(App.cameras.cameras, App.settings.state) { c, s -> c to s }
+            kotlinx.coroutines.flow.combine(App.cameras.cameras, App.settings.state, com.odorizzi.olhovivo.ai.AiStore.state) { c, s, _ -> c to s }
                 .debounce(4_000)
                 .collect { (list, _) ->
                     val backup = com.odorizzi.olhovivo.data.AppBackup
@@ -101,3 +128,7 @@ class OlhoVivoApp : Application() {
         }
     }
 }
+
+private fun processName(): String =
+    if (android.os.Build.VERSION.SDK_INT >= 28) Application.getProcessName()
+    else runCatching { java.io.File("/proc/self/cmdline").readText().trim('\u0000', ' ') }.getOrDefault("")

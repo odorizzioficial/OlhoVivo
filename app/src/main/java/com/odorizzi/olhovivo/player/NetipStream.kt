@@ -63,6 +63,29 @@ class NetipStream(
     private val appContext: android.content.Context get() = com.odorizzi.olhovivo.p2p.Cloud.appContext
 
     @Volatile private var surface: Surface? = null
+
+    /**
+     * Modo "só imagens" (Vigia com IA): sem tela, cada quadro decodificado vai
+     * para [imageSink] (YUV_420_888). A imagem é fechada logo depois.
+     */
+    @Volatile var imageSink: ((android.media.Image) -> Unit)? = null
+    private var reader: android.media.ImageReader? = null
+    private var readerThread: android.os.HandlerThread? = null
+
+    private fun imageSurface(w: Int, h: Int): Surface? {
+        val sink = imageSink ?: return null
+        reader?.let { r -> if (r.width == w && r.height == h) return r.surface }
+        runCatching { reader?.close() }
+        val t = readerThread ?: android.os.HandlerThread("netip-images").also { it.start(); readerThread = it }
+        val r = android.media.ImageReader.newInstance(w, h, android.graphics.ImageFormat.YUV_420_888, 3)
+        r.setOnImageAvailableListener({ ir ->
+            val img = runCatching { ir.acquireLatestImage() }.getOrNull() ?: return@setOnImageAvailableListener
+            try { sink(img) } catch (_: Throwable) { } finally { runCatching { img.close() } }
+        }, android.os.Handler(t.looper))
+        reader = r
+        return r.surface
+    }
+
     @Volatile private var muted = muted
     @Volatile private var released = false
     @Volatile private var generation = 0
@@ -234,12 +257,13 @@ class NetipStream(
     }
 
     private fun createCodec(key: XmFrame) {
-        val s = surface ?: return // sem tela ainda: espera o próximo quadro-chave
+        val w = if (key.width > 0) key.width else 1920
+        val h = if (key.height > 0) key.height else 1080
+        val s = surface ?: (if (key.width > 0 && key.height > 0) imageSurface(w, h) else null)
+            ?: return // sem tela ainda: espera o próximo quadro-chave
         releaseCodec()
         val hevc = key.codec == 3
         val mime = if (hevc) MediaFormat.MIMETYPE_VIDEO_HEVC else MediaFormat.MIMETYPE_VIDEO_AVC
-        val w = if (key.width > 0) key.width else 1920
-        val h = if (key.height > 0) key.height else 1080
         val format = MediaFormat.createVideoFormat(mime, w, h)
         Nal.csd(key.data, hevc)?.forEachIndexed { i, bytes ->
             format.setByteBuffer("csd-$i", ByteBuffer.wrap(bytes))
@@ -445,5 +469,12 @@ class NetipStream(
         stopWorker()
         runCatching { audio?.release() }
         audio = null
+        imageSink = null
+        val r = reader
+        reader = null
+        val t = readerThread
+        readerThread = null
+        // Fecha depois do decodificador parar de mandar quadros.
+        main.postDelayed({ runCatching { r?.close() }; runCatching { t?.quitSafely() } }, 800)
     }
 }

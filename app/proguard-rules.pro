@@ -17,3 +17,13 @@
 -keep class demo.xm.com.libxmfunsdk.** { *; }
 -keep class com.alibaba.fastjson.** { *; }
 -dontwarn **
+
+# Vigia com IA
+-keep class org.tensorflow.lite.** { *; }
+-keep class com.google.protobuf.** { *; }
+-keep class com.anthropic.** { *; }
+-keep class com.fasterxml.jackson.** { *; }
+-keep class kotlin.Metadata { *; }
+-keepattributes Signature,*Annotation*,InnerClasses,EnclosingMethod
+-keep class kotlin.reflect.** { *; }
+-keep class kotlin.Metadata { *; }
